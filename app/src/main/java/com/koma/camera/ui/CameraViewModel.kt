@@ -40,6 +40,7 @@ data class CameraUiState(
     ),
     val hardwareState: CameraHardwareState = CameraHardwareState(),
     val requestedExtension: CameraExtensionMode = CameraExtensionMode.NONE,
+    val extensionRequestToken: Long = 0L,
     val flashState: FlashState = FlashState.OFF,
     val lensFacing: Int = CameraSelector.LENS_FACING_BACK,
     val latestPhotoUri: Uri? = null,
@@ -109,14 +110,6 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     } else {
                         hardware.flashState
                     }
-                    val bindFinished = current.hardwareState.isBinding && !hardware.isBinding
-                    val syncedRequestedExtension = if (
-                        bindFinished && hardware.activeExtension != current.requestedExtension
-                    ) {
-                        hardware.activeExtension
-                    } else {
-                        current.requestedExtension
-                    }
                     val nextErrorMessage = if (
                         hardware.errorMessage != null &&
                         hardware.errorMessage != current.hardwareState.errorMessage
@@ -128,7 +121,6 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     current.copy(
                         hardwareState = hardware,
                         flashState = syncedFlash,
-                        requestedExtension = syncedRequestedExtension,
                         errorMessage = nextErrorMessage
                     )
                 }
@@ -160,6 +152,20 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 captureQualityMode = snapshot.preferences.captureQualityMode,
                 flashState = snapshot.flashState
             )
+            val hardware = cameraControllerManager.hardwareState.value
+            if (hardware.errorMessage == null &&
+                hardware.activeExtension != snapshot.requestedExtension
+            ) {
+                _uiState.update { current ->
+                    if (current.extensionRequestToken == snapshot.extensionRequestToken &&
+                        current.requestedExtension == snapshot.requestedExtension
+                    ) {
+                        current.copy(requestedExtension = hardware.activeExtension)
+                    } else {
+                        current
+                    }
+                }
+            }
         }
     }
 
@@ -287,7 +293,12 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         if (available.size <= 1) return
         val currentIndex = available.indexOf(hardware.activeExtension).coerceAtLeast(0)
         val next = available[(currentIndex + 1) % available.size]
-        _uiState.update { it.copy(requestedExtension = next) }
+        _uiState.update { current ->
+            current.copy(
+                requestedExtension = next,
+                extensionRequestToken = current.extensionRequestToken + 1L
+            )
+        }
     }
 
     fun switchCameraLens() {

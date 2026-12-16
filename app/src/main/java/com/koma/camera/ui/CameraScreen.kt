@@ -245,7 +245,7 @@ fun CameraScreen(
         hasCameraPermission,
         uiState.lensFacing,
         uiState.preferences.aspectRatio,
-        uiState.requestedExtension,
+        uiState.extensionRequestToken,
         uiState.preferences.captureQualityMode
     ) {
         viewModel.bindCamera(lifecycleOwner, previewView)
