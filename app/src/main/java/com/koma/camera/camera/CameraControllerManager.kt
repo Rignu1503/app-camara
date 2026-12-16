@@ -330,6 +330,10 @@ class CameraControllerManager(private val context: Context) {
         imageCapture?.targetRotation = surfaceRotation
     }
 
+    fun clearError() {
+        _hardwareState.update { it.copy(errorMessage = null) }
+    }
+
     suspend fun capturePhoto(): Result<Uri> {
         val capture = imageCapture
             ?: return Result.failure(IllegalStateException("La cámara aún no está lista para capturar."))

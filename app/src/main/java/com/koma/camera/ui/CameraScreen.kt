@@ -66,7 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -81,7 +81,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -253,25 +254,23 @@ fun CameraScreen(
     val aspectRatio = uiState.preferences.aspectRatio
     val is16x9 = aspectRatio == AspectRatioMode.RATIO_16_9
     val density = LocalDensity.current
-    var deckHeightPx by remember { mutableIntStateOf(0) }
-    var rootHeightPx by remember { mutableIntStateOf(0) }
-    var viewfinderHeightPx by remember { mutableIntStateOf(0) }
+    var viewfinderBottomInRootPx by remember { mutableFloatStateOf(0f) }
+    var deckTopInRootPx by remember { mutableFloatStateOf(0f) }
 
-    // On 16:9, BottomControlDeck overlays the bottom edge of the viewfinder.
-    // Lift viewfinder edge controls (zoom pills & favorite heart) cleanly above the deck.
-    val viewfinderBottomControlPadding: Dp = if (is16x9 && rootHeightPx > 0 && viewfinderHeightPx > 0) {
-        val viewfinderBottomFromBottom = (rootHeightPx - viewfinderHeightPx).coerceAtLeast(0)
-        val overlapPx = (deckHeightPx - viewfinderBottomFromBottom).coerceAtLeast(0)
-        with(density) { overlapPx.toDp() } + 12.dp
+    // Measure actual overlap between the viewfinder bottom and BottomControlDeck top across all
+    // aspect ratios (4:3, 1:1, 16:9) so 3-button nav or zoomed DPI never clips ZoomPillBar/Heart.
+    val overlapPx = if (viewfinderBottomInRootPx > 0f && deckTopInRootPx > 0f) {
+        (viewfinderBottomInRootPx - deckTopInRootPx).roundToInt().coerceAtLeast(0)
     } else {
-        12.dp
+        0
     }
+    val viewfinderBottomControlPadding: Dp = with(density) { overlapPx.toDp() } + 12.dp
+    val useTranslucentScrim = is16x9 || overlapPx > 0
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(CanvasOled)
-            .onSizeChanged { rootHeightPx = it.height }
     ) {
         // 1. Viewfinder Container
         val viewfinderModifier = if (is16x9) {
@@ -290,7 +289,9 @@ fun CameraScreen(
         Box(
             modifier = viewfinderModifier
                 .clip(RoundedCornerShape(if (is16x9) 0.dp else 4.dp))
-                .onSizeChanged { viewfinderHeightPx = it.height }
+                .onGloballyPositioned { coordinates ->
+                    viewfinderBottomInRootPx = coordinates.positionInRoot().y + coordinates.size.height
+                }
         ) {
             AndroidView(
                 factory = { previewView },
@@ -438,7 +439,7 @@ fun CameraScreen(
         BottomControlDeck(
             uiState = uiState,
             levelReading = levelReading,
-            is16x9 = is16x9,
+            useTranslucentScrim = useTranslucentScrim,
             onCategorySelected = viewModel::selectCategory,
             onPresetSelected = viewModel::selectPreset,
             onToggleLeveler = viewModel::toggleLeveler,
@@ -449,7 +450,9 @@ fun CameraScreen(
             onSettingsClick = viewModel::openSettingsSheet,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .onSizeChanged { deckHeightPx = it.height }
+                .onGloballyPositioned { coordinates ->
+                    deckTopInRootPx = coordinates.positionInRoot().y
+                }
         )
 
         // Transient Camera Error Banner
@@ -803,7 +806,7 @@ private fun ZoomPillBar(
 private fun BottomControlDeck(
     uiState: CameraUiState,
     levelReading: LevelReading,
-    is16x9: Boolean,
+    useTranslucentScrim: Boolean,
     onCategorySelected: (PresetCategory) -> Unit,
     onPresetSelected: (com.koma.camera.domain.model.CompositionPreset) -> Unit,
     onToggleLeveler: () -> Unit,
@@ -814,7 +817,7 @@ private fun BottomControlDeck(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (is16x9) DeckScrim16x9 else CanvasOled
+    val bgColor = if (useTranslucentScrim) DeckScrim16x9 else CanvasOled
 
     Column(
         modifier = modifier

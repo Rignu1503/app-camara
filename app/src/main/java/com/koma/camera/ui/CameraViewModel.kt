@@ -64,21 +64,23 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
     private var initializedFromPreferences = false
+    private var userOverrodePresetBeforePrefsLoaded = false
     private var bindJob: Job? = null
 
     init {
         viewModelScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
+                val isInitialSync = !initializedFromPreferences
                 _uiState.update { current ->
-                    val isInitialSync = !initializedFromPreferences
-                    val resolvedPreset = if (isInitialSync) {
-                        initializedFromPreferences = true
+                    val shouldApplyPersistedPreset =
+                        isInitialSync && !userOverrodePresetBeforePrefsLoaded
+                    val resolvedPreset = if (shouldApplyPersistedPreset) {
                         PresetCatalog.findById(prefs.lastSelectedPresetId)
                             ?: PresetCatalog.defaultPreset
                     } else {
                         current.activePreset
                     }
-                    val resolvedCategory = if (isInitialSync) {
+                    val resolvedCategory = if (shouldApplyPersistedPreset) {
                         resolvedPreset.category
                     } else {
                         current.activeCategory
@@ -93,6 +95,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                         )
                     )
                 }
+                if (isInitialSync) {
+                    initializedFromPreferences = true
+                }
             }
         }
 
@@ -104,9 +109,27 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     } else {
                         hardware.flashState
                     }
+                    val bindFinished = current.hardwareState.isBinding && !hardware.isBinding
+                    val syncedRequestedExtension = if (
+                        bindFinished && hardware.activeExtension != current.requestedExtension
+                    ) {
+                        hardware.activeExtension
+                    } else {
+                        current.requestedExtension
+                    }
+                    val nextErrorMessage = if (
+                        hardware.errorMessage != null &&
+                        hardware.errorMessage != current.hardwareState.errorMessage
+                    ) {
+                        hardware.errorMessage
+                    } else {
+                        current.errorMessage
+                    }
                     current.copy(
                         hardwareState = hardware,
-                        flashState = syncedFlash
+                        flashState = syncedFlash,
+                        requestedExtension = syncedRequestedExtension,
+                        errorMessage = nextErrorMessage
                     )
                 }
             }
@@ -141,7 +164,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun selectCategory(category: PresetCategory) {
+        userOverrodePresetBeforePrefsLoaded = true
+        var changedPresetId: String? = null
         _uiState.update { current ->
+            changedPresetId = null
             val presets = PresetCatalog.presetsFor(category, current.preferences.favoritePresetIds)
             val nextPreset = if (presets.any { it.id == current.activePreset.id }) {
                 current.activePreset
@@ -149,9 +175,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 presets.firstOrNull() ?: current.activePreset
             }
             if (nextPreset.id != current.activePreset.id) {
-                viewModelScope.launch {
-                    preferencesRepository.setLastSelectedPresetId(nextPreset.id)
-                }
+                changedPresetId = nextPreset.id
             }
             current.copy(
                 activeCategory = category,
@@ -159,9 +183,15 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 activePreset = nextPreset
             )
         }
+        changedPresetId?.let { nextPresetId ->
+            viewModelScope.launch {
+                preferencesRepository.setLastSelectedPresetId(nextPresetId)
+            }
+        }
     }
 
     fun selectPreset(preset: CompositionPreset) {
+        userOverrodePresetBeforePrefsLoaded = true
         _uiState.update { it.copy(activePreset = preset) }
         viewModelScope.launch {
             preferencesRepository.setLastSelectedPresetId(preset.id)
@@ -342,6 +372,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun dismissError() {
         _uiState.update { it.copy(errorMessage = null) }
+        cameraControllerManager.clearError()
     }
 
     fun isVolumeShutterEnabled(): Boolean = _uiState.value.preferences.volumeShutterEnabled
