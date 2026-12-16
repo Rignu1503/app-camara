@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+.kotlin/
+
+# Built application files
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Log & temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

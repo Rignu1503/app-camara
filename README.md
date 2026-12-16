@@ -1,0 +1,67 @@
+# Koma — Cámara de Composición
+
+Aplicación Android de cámara con guías geométricas de composición en tiempo real, nivelador giroscópico dual (horizonte y cenital) y controles rápidos calibrados para **Samsung Galaxy A56 5G** (Android 15 / One UI 7).
+
+## Características principales
+
+- **18 presets de composición** en español organizados por categorías (`Comida y Café`, `Objetos`, `Personas`, `Favoritos`), renderizados con trazos vectoriales de doble contorno sobre el visor.
+- **Nivelador giroscópico dual**:
+  - **Modo Horizonte**: barras y ángulo con bloqueo háptico (`CLOCK_TICK`) al nivelar en `0°`, `±90°` o `180°`.
+  - **Modo Cenital (`90°`)**: retícula tipo ojo de buey para fotografía *flat lay* con transición con histéresis (`>65°` entrada / `<58°` salida).
+- **Controles de cámara reales con CameraX**:
+  - Paradas de zoom dinámicas (`0.5x`, `1x`, `2x`, `3x`, `4x`) y gesto *pinch-to-zoom*.
+  - Enfoque y medición al toque (*tap-to-focus*) con deslizador de compensación de exposición (EV).
+  - Relación de aspecto WYSIWYG (`4:3`, `1:1`, `16:9`), flash (`Desactivado`, `Auto`, `Activado`), extensiones OEM (`Auto`, `HDR`, `Noche`) con fallback seguro, disparo por botones de volumen y guardado directo en `Pictures/Koma` vía `MediaStore`.
+- **Interfaz OLED pura (`#000000`)**: superficies oscuras (`#121311`), acento salvia (`#9EAD8B`), dorado champán (`#D4B475`) y numerales tabulares (`tnum`).
+
+## Optimización para Samsung Galaxy A56 5G
+
+| Componente | Especificación del dispositivo | Adaptación en Koma |
+|---|---|---|
+| Pantalla | 6.7" 1080×2340 120Hz Super AMOLED, recorte superior *punch-hole* | Fondo `#000000`, `shortEdges` cutout mode, barra superior con `statusBarsPadding()` |
+| Cámaras traseras | 50MP f/1.8 OIS (`1x`) + 12MP ultra gran angular (`0.5x`) + frontal 12MP | Detección dinámica de `minZoomRatio` (`0.5x`), `ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY`, `ViewPort` WYSIWYG |
+| Camera2 / Extensions | Nivel `LIMITED`, One UI 7 | Sonda segura de `HDR` y `NIGHT` con fallback automático a selector base |
+| Sensores | Vector de rotación + gravedad / acelerómetro | Filtro pasa-bajos + histéresis de modo y bloqueo sin *chatter* |
+| Háptica | Motor lineal (`CLOCK_TICK`) | Pulso único al entrar en estado nivelado (`false -> true`) |
+
+## Estructura del proyecto
+
+```text
+app/src/main/java/com/koma/camera/
+├── MainActivity.kt                      # Edge-to-edge OLED, cutout shortEdges, disparo por volumen
+├── domain/model/CompositionPreset.kt    # Modelos y primitivas normalizadas [0..1]
+├── data/
+│   ├── PresetCatalog.kt                 # Catálogo de 18 presets y consejos en español
+│   └── UserPreferencesRepository.kt     # Persistencia con DataStore Preferences
+├── sensor/
+│   ├── GyroLevelMath.kt                 # Matemática pura (JVM) del nivelador y rotación EXIF
+│   └── GyroLevelSensor.kt               # Observación lifecycle-aware del sensor
+├── camera/
+│   ├── MediaStoreSaver.kt               # Guardado y consulta en Pictures/Koma
+│   └── CameraControllerManager.kt       # Ciclo CameraX, zoom, AF/AE, flash y extensiones
+└── ui/
+    ├── CameraViewModel.kt               # Estado unificado de visor, presets y preferencias
+    ├── CameraScreen.kt                  # Visor principal, controles flotantes y permisos
+    ├── theme/KomaTheme.kt               # Tokens OLED y tipografía tabular
+    └── components/                      # Canvas de guías, carrusel, obturador y hojas modales
+```
+
+## Cómo descargar e instalar el APK desde GitHub Actions
+
+1. Abre la pestaña **Actions** del repositorio en GitHub y selecciona la ejecución más reciente del flujo **Build Koma Debug APK**.
+2. En la sección **Artifacts**, descarga **`koma-debug-apk`** y descomprime el archivo ZIP para obtener `app-debug.apk`.
+3. Instala en tu dispositivo Android:
+   - **Directamente en el teléfono**: abre `app-debug.apk` desde el gestor de archivos y habilita la instalación de fuentes desconocidas si Android lo solicita.
+   - **Por ADB desde PC**:
+     ```bash
+     adb install -r app-debug.apk
+     ```
+
+## Compilación y pruebas con Gradle
+
+```bash
+./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
+```
+
+- **APK de depuración**: `app/build/outputs/apk/debug/app-debug.apk`
+- **Reportes de pruebas unitarias**: `app/build/test-results/testDebugUnitTest/`
