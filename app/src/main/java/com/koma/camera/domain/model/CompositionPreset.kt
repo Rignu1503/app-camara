@@ -7,6 +7,7 @@ enum class PresetCategory(
     FOOD_CAFE("Comida y Café", "Comida y Café"),
     OBJECTS("Objetos y Productos", "Objetos"),
     PEOPLE("Personas", "Personas"),
+    LANDSCAPE("Paisajes y Arquitectura", "Paisajes"),
     FAVORITES("Favoritos", "Favoritos")
 }
 
@@ -68,6 +69,17 @@ sealed interface GuidePrimitive {
     data class Polyline(
         val points: List<NormalizedPoint>,
         val closed: Boolean = false
+    ) : GuidePrimitive
+
+    data class CubicBezier(
+        val startX: Float,
+        val startY: Float,
+        val control1X: Float,
+        val control1Y: Float,
+        val control2X: Float,
+        val control2Y: Float,
+        val endX: Float,
+        val endY: Float
     ) : GuidePrimitive
 }
 

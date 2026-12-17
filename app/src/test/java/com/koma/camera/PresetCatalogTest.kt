@@ -13,19 +13,21 @@ import org.junit.Test
 class PresetCatalogTest {
 
     @Test
-    fun catalogHasExactly18PresetsAndExpectedCategoryCounts() {
+    fun catalogHasExactly28PresetsAndExpectedCategoryCounts() {
         val presets = PresetCatalog.allPresets
-        assertEquals("El catálogo debe contener exactamente 18 presets", 18, presets.size)
+        assertEquals("El catálogo debe contener exactamente 28 presets", 28, presets.size)
 
         val countsByCategory = presets.groupingBy { it.category }.eachCount()
-        assertEquals(8, countsByCategory[PresetCategory.FOOD_CAFE] ?: 0)
-        assertEquals(6, countsByCategory[PresetCategory.OBJECTS] ?: 0)
-        assertEquals(4, countsByCategory[PresetCategory.PEOPLE] ?: 0)
+        assertEquals(10, countsByCategory[PresetCategory.FOOD_CAFE] ?: 0)
+        assertEquals(9, countsByCategory[PresetCategory.OBJECTS] ?: 0)
+        assertEquals(6, countsByCategory[PresetCategory.PEOPLE] ?: 0)
+        assertEquals(3, countsByCategory[PresetCategory.LANDSCAPE] ?: 0)
         assertEquals(0, countsByCategory[PresetCategory.FAVORITES] ?: 0)
 
-        assertEquals(8, PresetCatalog.presetsFor(PresetCategory.FOOD_CAFE, emptySet()).size)
-        assertEquals(6, PresetCatalog.presetsFor(PresetCategory.OBJECTS, emptySet()).size)
-        assertEquals(4, PresetCatalog.presetsFor(PresetCategory.PEOPLE, emptySet()).size)
+        assertEquals(10, PresetCatalog.presetsFor(PresetCategory.FOOD_CAFE, emptySet()).size)
+        assertEquals(9, PresetCatalog.presetsFor(PresetCategory.OBJECTS, emptySet()).size)
+        assertEquals(6, PresetCatalog.presetsFor(PresetCategory.PEOPLE, emptySet()).size)
+        assertEquals(3, PresetCatalog.presetsFor(PresetCategory.LANDSCAPE, emptySet()).size)
     }
 
     @Test
@@ -115,6 +117,17 @@ class PresetCatalogTest {
                             assertUnitRange(pt.y, "$context.points[$ptIndex].y")
                         }
                     }
+
+                    is GuidePrimitive.CubicBezier -> {
+                        assertUnitRange(primitive.startX, "$context.startX")
+                        assertUnitRange(primitive.startY, "$context.startY")
+                        assertUnitRange(primitive.control1X, "$context.control1X")
+                        assertUnitRange(primitive.control1Y, "$context.control1Y")
+                        assertUnitRange(primitive.control2X, "$context.control2X")
+                        assertUnitRange(primitive.control2Y, "$context.control2Y")
+                        assertUnitRange(primitive.endX, "$context.endX")
+                        assertUnitRange(primitive.endY, "$context.endY")
+                    }
                 }
             }
         }
@@ -140,15 +153,19 @@ class PresetCatalogTest {
         assertTrue(PresetCatalog.presetsFor(PresetCategory.FAVORITES, emptySet()).isEmpty())
         assertTrue(PresetCatalog.presetsFor(PresetCategory.FAVORITES, setOf("id_desconocido")).isEmpty())
 
-        val selectedIds = setOf("food_1_point", "obj_minimal", "ppl_duo")
+        val selectedIds = setOf("food_s_curve", "obj_golden_spiral", "ppl_pyramid", "land_leading_lines")
         val favorites = PresetCatalog.presetsFor(PresetCategory.FAVORITES, selectedIds)
-        assertEquals(3, favorites.size)
+        assertEquals(4, favorites.size)
         assertEquals(selectedIds, favorites.map { it.id }.toSet())
 
         // Regular categories are unaffected by favoriteIds
         val people = PresetCatalog.presetsFor(PresetCategory.PEOPLE, setOf("food_1_point"))
-        assertEquals(4, people.size)
+        assertEquals(6, people.size)
         assertTrue(people.all { it.category == PresetCategory.PEOPLE })
+
+        val landscape = PresetCatalog.presetsFor(PresetCategory.LANDSCAPE, setOf("food_1_point"))
+        assertEquals(3, landscape.size)
+        assertTrue(landscape.all { it.category == PresetCategory.LANDSCAPE })
     }
 
     private fun assertUnitRange(value: Float, label: String) {

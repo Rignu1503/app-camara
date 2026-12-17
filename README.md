@@ -4,7 +4,7 @@ Aplicación Android de cámara con guías geométricas de composición en tiempo
 
 ## Características principales
 
-- **18 presets de composición** en español organizados por categorías (`Comida y Café`, `Objetos`, `Personas`, `Favoritos`), renderizados con trazos vectoriales de doble contorno sobre el visor.
+- **28 presets de composición** en español organizados por categorías (`Comida y Café`, `Objetos`, `Personas`, `Paisajes`, `Favoritos`), incluyendo figuras clásicas y modernas (Curva en S, Curva en C, Espiral Áurea Fibonacci, Cuadrícula Áurea Phi, Simetría Radial, Triángulos Áureos, Líneas Guía y Arco/Marco), renderizados con trazos vectoriales y curvas Bézier de doble contorno sobre el visor.
 - **Nivelador giroscópico dual**:
   - **Modo Horizonte**: barras y ángulo con bloqueo háptico (`CLOCK_TICK`) al nivelar en `0°`, `±90°` o `180°`.
   - **Modo Cenital (`90°`)**: retícula tipo ojo de buey para fotografía *flat lay* con transición con histéresis (`>65°` entrada / `<58°` salida).
@@ -31,7 +31,7 @@ app/src/main/java/com/koma/camera/
 ├── MainActivity.kt                      # Edge-to-edge OLED, cutout shortEdges, disparo por volumen
 ├── domain/model/CompositionPreset.kt    # Modelos y primitivas normalizadas [0..1]
 ├── data/
-│   ├── PresetCatalog.kt                 # Catálogo de 18 presets y consejos en español
+│   ├── PresetCatalog.kt                 # Catálogo de 28 presets y consejos en español
 │   └── UserPreferencesRepository.kt     # Persistencia con DataStore Preferences
 ├── sensor/
 │   ├── GyroLevelMath.kt                 # Matemática pura (JVM) del nivelador y rotación EXIF

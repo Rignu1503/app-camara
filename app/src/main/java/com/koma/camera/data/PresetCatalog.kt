@@ -10,7 +10,7 @@ import com.koma.camera.domain.model.PresetTip
 object PresetCatalog {
 
     val allPresets: List<CompositionPreset> = listOf(
-        // 1. Comida y Café (8 presets)
+        // 1. Comida y Café (10 presets)
         CompositionPreset(
             id = "food_1_point",
             name = "1 punto",
@@ -217,8 +217,74 @@ object PresetCatalog {
                 )
             )
         ),
+        CompositionPreset(
+            id = "food_s_curve",
+            name = "Curva S",
+            category = PresetCategory.FOOD_CAFE,
+            primitives = listOf(
+                GuidePrimitive.CubicBezier(
+                    startX = 0.74f,
+                    startY = 0.90f,
+                    control1X = 0.12f,
+                    control1Y = 0.72f,
+                    control2X = 0.88f,
+                    control2Y = 0.34f,
+                    endX = 0.28f,
+                    endY = 0.12f
+                ),
+                GuidePrimitive.Circle(0.60f, 0.76f, 0.075f),
+                GuidePrimitive.Circle(0.45f, 0.50f, 0.085f),
+                GuidePrimitive.Circle(0.52f, 0.28f, 0.06f),
+                GuidePrimitive.PointAnchor(0.45f, 0.50f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Curva en S para mesas con ritmo",
+                recommendedZoom = "1x 50MP o 2x",
+                lightingTip = "Usa luz lateral suave desde una ventana para que las sombras acompañen el recorrido sinuoso sobre la mesa.",
+                angleHint = "Ángulo 45° o picado medio manteniendo el horizonte en 0°.",
+                steps = listOf(
+                    "Coloca el plato o taza protagonista en el círculo inferior o central de la S.",
+                    "Distribuye salsas, cubiertos, servilletas o bebidas secundarias siguiendo la curva hasta el fondo.",
+                    "Deja aire en las esquinas exteriores para que el recorrido en S respire con elegancia."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "food_c_curve",
+            name = "Curva C",
+            category = PresetCategory.FOOD_CAFE,
+            primitives = listOf(
+                GuidePrimitive.CubicBezier(
+                    startX = 0.72f,
+                    startY = 0.16f,
+                    control1X = 0.08f,
+                    control1Y = 0.30f,
+                    control2X = 0.08f,
+                    control2Y = 0.70f,
+                    endX = 0.72f,
+                    endY = 0.86f
+                ),
+                GuidePrimitive.Circle(0.46f, 0.51f, 0.14f),
+                GuidePrimitive.Circle(0.28f, 0.31f, 0.048f),
+                GuidePrimitive.Circle(0.32f, 0.74f, 0.048f),
+                GuidePrimitive.PointAnchor(0.46f, 0.51f)
+            ),
+            levelHint = LevelHint.FLATLAY_90,
+            tip = PresetTip(
+                title = "Curva en C con espacio negativo",
+                recommendedZoom = "1x 50MP",
+                lightingTip = "Haz entrar la luz natural por el lado abierto derecho de la C para iluminar el plato sin proyectar sombra propia.",
+                angleHint = "Cenital estricto a 90° guiado por la diana verde salvia.",
+                steps = listOf(
+                    "Sitúa el bowl, taza o plato principal abrazado dentro del círculo central.",
+                    "Acomoda ingredientes, granos, cuchara o croissant bordeando el arco izquierdo de la C.",
+                    "Mantén limpia la zona derecha abierta para lograr una estética de revista gastronómica."
+                )
+            )
+        ),
 
-        // 2. Objetos y Productos (6 presets)
+        // 2. Objetos y Productos (9 presets)
         CompositionPreset(
             id = "obj_minimal",
             name = "Minimal",
@@ -357,8 +423,92 @@ object PresetCatalog {
                 )
             )
         ),
+        CompositionPreset(
+            id = "obj_golden_spiral",
+            name = "Espiral",
+            category = PresetCategory.OBJECTS,
+            primitives = listOf(
+                GuidePrimitive.RectFrame(0.05f, 0.05f, 0.95f, 0.95f, 0f),
+                GuidePrimitive.Line(0.606f, 0.05f, 0.606f, 0.95f),
+                GuidePrimitive.Line(0.606f, 0.606f, 0.95f, 0.606f),
+                GuidePrimitive.Arc(0.606f, 0.95f, 0.556f, 0.90f, 180f, 90f),
+                GuidePrimitive.Arc(0.606f, 0.606f, 0.344f, 0.556f, 270f, 90f),
+                GuidePrimitive.Arc(0.737f, 0.606f, 0.213f, 0.344f, 0f, 90f),
+                GuidePrimitive.Arc(0.737f, 0.737f, 0.131f, 0.213f, 90f, 90f),
+                GuidePrimitive.Arc(0.687f, 0.737f, 0.081f, 0.131f, 180f, 90f),
+                GuidePrimitive.Arc(0.687f, 0.687f, 0.050f, 0.081f, 270f, 90f),
+                GuidePrimitive.Circle(0.700f, 0.695f, 0.045f),
+                GuidePrimitive.PointAnchor(0.700f, 0.695f)
+            ),
+            levelHint = LevelHint.ANY,
+            tip = PresetTip(
+                title = "Espiral Áurea (Proporción Fibonacci)",
+                recommendedZoom = "1x 50MP o 2x",
+                lightingTip = "Aprovecha una sombra curva, pliegue de tela o haz de luz natural que recorra el arco exterior hacia el punto focal.",
+                angleHint = "Funciona en 45°, frontal nivelado o cenital 90°.",
+                steps = listOf(
+                    "Coloca el detalle más importante (logo, esfera de reloj, flor o producto) dentro del ojo áureo inferior derecho.",
+                    "Deja que el fondo, las sombras o elementos secundarios acompañen la curva amplia superior izquierda.",
+                    "Enfoca tocando exactamente el ojo de la espiral para guiar la mirada de forma natural."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "obj_phi_grid",
+            name = "Áurea Phi",
+            category = PresetCategory.OBJECTS,
+            primitives = listOf(
+                GuidePrimitive.Line(0.382f, 0.04f, 0.382f, 0.96f),
+                GuidePrimitive.Line(0.618f, 0.04f, 0.618f, 0.96f),
+                GuidePrimitive.Line(0.04f, 0.382f, 0.96f, 0.382f),
+                GuidePrimitive.Line(0.04f, 0.618f, 0.96f, 0.618f),
+                GuidePrimitive.Circle(0.382f, 0.382f, 0.032f),
+                GuidePrimitive.Circle(0.618f, 0.382f, 0.032f),
+                GuidePrimitive.Circle(0.382f, 0.618f, 0.032f),
+                GuidePrimitive.Circle(0.618f, 0.618f, 0.032f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Cuadrícula Áurea (1 : 0.618 : 1)",
+                recommendedZoom = "2x o 1x 50MP",
+                lightingTip = "Luz lateral controlada que marque el contorno del objeto sobre las líneas centrales más equilibradas que los tercios.",
+                angleHint = "Horizonte recto a 0° para alinear bordes verticales del producto.",
+                steps = listOf(
+                    "Alinea la etiqueta o arista principal del objeto en uno de los 4 cruces áureos (más cercanos al centro que la regla de tercios).",
+                    "Aprovecha las franjas exteriores amplias para crear composiciones limpias sin que el producto se sienta pegado al borde.",
+                    "Ideal para frascos, perfumes, tecnología y bodegones minimalistas."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "obj_radial",
+            name = "Radial",
+            category = PresetCategory.OBJECTS,
+            primitives = listOf(
+                GuidePrimitive.Circle(0.50f, 0.50f, 0.14f),
+                GuidePrimitive.Circle(0.50f, 0.50f, 0.28f),
+                GuidePrimitive.Circle(0.50f, 0.50f, 0.42f),
+                GuidePrimitive.Line(0.50f, 0.08f, 0.50f, 0.92f),
+                GuidePrimitive.Line(0.08f, 0.50f, 0.92f, 0.50f),
+                GuidePrimitive.Line(0.203f, 0.203f, 0.797f, 0.797f),
+                GuidePrimitive.Line(0.797f, 0.203f, 0.203f, 0.797f),
+                GuidePrimitive.PointAnchor(0.50f, 0.50f)
+            ),
+            levelHint = LevelHint.FLATLAY_90,
+            tip = PresetTip(
+                title = "Simetría radial y círculos concéntricos",
+                recommendedZoom = "1x 50MP o 2x",
+                lightingTip = "Busca iluminación pareja y difusa para mantener reflejos equilibrados alrededor de todo el círculo.",
+                angleHint = "Estrictamente perpendicular (90° cenital o frontal exacto) para evitar que los círculos se vuelvan óvalos.",
+                steps = listOf(
+                    "Centra el núcleo del reloj, taza, flor, plato o lente exactamente en el punto ancla central.",
+                    "Ajusta la distancia hasta que el contorno exterior coincida con uno de los tres anillos concéntricos.",
+                    "Usa los radios a 45° para alinear manecillas, pétalos o elementos que irradian desde el centro."
+                )
+            )
+        ),
 
-        // 3. Personas (4 presets)
+        // 3. Personas (6 presets)
         CompositionPreset(
             id = "ppl_full_body",
             name = "Cuerpo",
@@ -445,6 +595,136 @@ object PresetCatalog {
                     "Alinea ambas cabezas en los círculos superiores manteniendo cercanía natural entre hombros.",
                     "Evita que un rostro quede mucho más adelantado que el otro para mantener ambos nítidos.",
                     "Usa el disparador por volumen para capturar gestos espontáneos sin mover el encuadre."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "ppl_pyramid",
+            name = "Triángulo",
+            category = PresetCategory.PEOPLE,
+            primitives = listOf(
+                GuidePrimitive.Polyline(
+                    points = listOf(
+                        NormalizedPoint(0.50f, 0.16f),
+                        NormalizedPoint(0.16f, 0.90f),
+                        NormalizedPoint(0.84f, 0.90f)
+                    ),
+                    closed = true
+                ),
+                GuidePrimitive.Line(0.34f, 0.333f, 0.66f, 0.333f),
+                GuidePrimitive.Oval(0.50f, 0.31f, 0.10f, 0.12f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Triángulo piramidal de retrato clásico",
+                recommendedZoom = "2x o 1x 50MP",
+                lightingTip = "Iluminación lateral a 45° (estilo Rembrandt o ventana lateral) que esculpa rostro y hombros con volumen.",
+                angleHint = "A la altura del pecho u ojos con horizonte nivelado en 0°.",
+                steps = listOf(
+                    "Coloca la cabeza en el vértice superior con los ojos alineados sobre la línea horizontal.",
+                    "Pide a la persona apoyar codos, manos o rodillas abriendo la silueta hacia la base ancha del triángulo.",
+                    "Esta pose clásica transmite seguridad y estabilidad inmediata en retratos sentados o de medio cuerpo."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "ppl_look_space",
+            name = "Mirada 1/3",
+            category = PresetCategory.PEOPLE,
+            primitives = listOf(
+                GuidePrimitive.Oval(0.34f, 0.34f, 0.11f, 0.14f),
+                GuidePrimitive.Arc(0.34f, 0.74f, 0.25f, 0.22f, 185f, 170f),
+                GuidePrimitive.Line(0.18f, 0.333f, 0.86f, 0.333f),
+                GuidePrimitive.PointAnchor(0.38f, 0.333f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Regla de la mirada con espacio narrativo",
+                recommendedZoom = "2x o 3x",
+                lightingTip = "Ubica la fuente de luz hacia el lado derecho (hacia donde mira la persona) para un retrato cinematográfico.",
+                angleHint = "Altura exacta de los ojos, horizonte en 0°.",
+                steps = listOf(
+                    "Encuadra el perfil o tres cuartos de la persona en el óvalo del tercio izquierdo.",
+                    "Pídele que mire hacia la derecha siguiendo la línea horizontal para dejar aire narrativo delante de su mirada.",
+                    "Usa 2x para desenfocar suavemente el fondo y centrar toda la atención en los ojos."
+                )
+            )
+        ),
+
+        // 4. Paisajes y Arquitectura (3 presets)
+        CompositionPreset(
+            id = "land_golden_tri",
+            name = "Simetría",
+            category = PresetCategory.LANDSCAPE,
+            primitives = listOf(
+                GuidePrimitive.Line(0.04f, 0.96f, 0.96f, 0.04f),
+                GuidePrimitive.Line(0.04f, 0.04f, 0.64f, 0.36f),
+                GuidePrimitive.Line(0.96f, 0.96f, 0.36f, 0.64f),
+                GuidePrimitive.Circle(0.64f, 0.36f, 0.04f),
+                GuidePrimitive.PointAnchor(0.64f, 0.36f),
+                GuidePrimitive.Circle(0.36f, 0.64f, 0.04f),
+                GuidePrimitive.PointAnchor(0.36f, 0.64f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Simetría Dinámica — Triángulos Áureos",
+                recommendedZoom = "0.5x o 1x 50MP",
+                lightingTip = "En hora dorada o arquitectura con sombras marcadas, alinea los haces de luz con la diagonal principal.",
+                angleHint = "Horizonte recto a 0°; las perpendiculares forman 90° exactos en formato 4:3.",
+                steps = listOf(
+                    "Alinea escaleras, fachadas, laderas o barandas en paralelo a la diagonal barroca principal.",
+                    "Sitúa el sujeto o punto de mayor contraste en uno de los dos ojos de intersección perpendiculares.",
+                    "Activa HDR en el Galaxy A56 cuando combines cielo brillante y arquitectura en sombra."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "land_leading_lines",
+            name = "Líneas Guía",
+            category = PresetCategory.LANDSCAPE,
+            primitives = listOf(
+                GuidePrimitive.Line(0.04f, 0.42f, 0.96f, 0.42f),
+                GuidePrimitive.Line(0.06f, 0.06f, 0.50f, 0.42f),
+                GuidePrimitive.Line(0.94f, 0.06f, 0.50f, 0.42f),
+                GuidePrimitive.Line(0.14f, 0.96f, 0.50f, 0.42f),
+                GuidePrimitive.Line(0.86f, 0.96f, 0.50f, 0.42f),
+                GuidePrimitive.Circle(0.50f, 0.42f, 0.055f),
+                GuidePrimitive.PointAnchor(0.50f, 0.42f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Perspectiva de un punto y líneas convergentes",
+                recommendedZoom = "0.5x (Ultra Gran Angular) o 1x",
+                lightingTip = "Usa luz rasante o reflejos en el suelo tras lluvia para potenciar la profundidad hacia el punto de fuga.",
+                angleHint = "Párate justo en el eje central y bloquea el nivelador de horizonte en 0°.",
+                steps = listOf(
+                    "Ubica el punto de fuga de un pasillo, calle, puente o camino dentro del círculo central.",
+                    "Haz coincidir bordes de paredes, aceras o rieles con las cuatro diagonales que convergen al centro.",
+                    "Prueba el lente 0.5x del Galaxy A56 desde un ángulo bajo para exagerar la V invertida y crear drama."
+                )
+            )
+        ),
+        CompositionPreset(
+            id = "land_arch_frame",
+            name = "Arco",
+            category = PresetCategory.LANDSCAPE,
+            primitives = listOf(
+                GuidePrimitive.Line(0.15f, 0.92f, 0.15f, 0.42f),
+                GuidePrimitive.Line(0.85f, 0.92f, 0.85f, 0.42f),
+                GuidePrimitive.Arc(0.50f, 0.42f, 0.35f, 0.30f, 180f, 180f),
+                GuidePrimitive.RectFrame(0.34f, 0.40f, 0.66f, 0.74f, 0.03f),
+                GuidePrimitive.PointAnchor(0.50f, 0.56f)
+            ),
+            levelHint = LevelHint.HORIZON,
+            tip = PresetTip(
+                title = "Marco dentro del marco (Arco / Portal)",
+                recommendedZoom = "1x 50MP o 2x",
+                lightingTip = "Toca el rectángulo interior para medir la luz del fondo y dejar el arco en primer plano como silueta elegante.",
+                angleHint = "Frontal perpendicular al arco con horizonte exactamente en 0°.",
+                steps = listOf(
+                    "Encuadra una puerta, ventana, arco arquitectónico o ramas formando el portal exterior.",
+                    "Sitúa una persona, edificio o paisaje protagonista dentro del rectángulo central.",
+                    "Usa 2x dando dos pasos atrás para comprimir el fondo y hacer que el sujeto llene mejor el marco."
                 )
             )
         )

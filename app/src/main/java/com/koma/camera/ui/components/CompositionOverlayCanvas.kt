@@ -171,6 +171,20 @@ fun DrawScope.drawGuidePrimitives(
                         drawPath(path = path, color = color, style = stroke)
                     }
                 }
+                is GuidePrimitive.CubicBezier -> {
+                    val path = Path().apply {
+                        moveTo(primitive.startX * w, primitive.startY * h)
+                        cubicTo(
+                            primitive.control1X * w,
+                            primitive.control1Y * h,
+                            primitive.control2X * w,
+                            primitive.control2Y * h,
+                            primitive.endX * w,
+                            primitive.endY * h
+                        )
+                    }
+                    drawPath(path = path, color = color, style = stroke)
+                }
             }
         }
     }
