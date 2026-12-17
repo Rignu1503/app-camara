@@ -46,22 +46,35 @@ app/src/main/java/com/koma/camera/
     └── components/                      # Canvas de guías, carrusel, obturador y hojas modales
 ```
 
-## Cómo descargar e instalar el APK desde GitHub Actions
+## Cómo descargar e instalar el APK desde GitHub Releases
 
-1. Abre la pestaña **Actions** del repositorio en GitHub y selecciona la ejecución más reciente del flujo **Build Koma Debug APK**.
-2. En la sección **Artifacts**, descarga **`koma-debug-apk`** y descomprime el archivo ZIP para obtener `app-debug.apk`.
-3. Instala en tu dispositivo Android:
-   - **Directamente en el teléfono**: abre `app-debug.apk` desde el gestor de archivos y habilita la instalación de fuentes desconocidas si Android lo solicita.
-   - **Por ADB desde PC**:
+1. Abre la sección **Releases** del repositorio desde tu Samsung Galaxy A56 5G:
+   - https://github.com/Rignu1503/app-camara/releases
+2. En la versión más reciente (**Latest**), despliega **Assets** y toca **`koma-vX.Y.Z-release.apk`** (versión optimizada con R8 y firmada, lista para instalar en 1 toque sin descomprimir ZIPs).
+3. Abre el `.apk` descargado en tu teléfono y habilita la instalación desde esa fuente si Android lo solicita.
+   - **Instalación opcional por ADB desde PC**:
      ```bash
-     adb install -r app-debug.apk
+     adb install -r koma-v1.0.0-release.apk
      ```
+
+### Publicación automática de nuevas versiones
+
+El flujo [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) compila y publica automáticamente los APK:
+
+- **Push a `main`**: ejecuta pruebas unitarias, compila Release + Debug y actualiza automáticamente la pre-release **`latest-main`** en GitHub Releases.
+- **Tag de versión (`v*`)**: publica una **GitHub Release oficial** marcada como *Latest*:
+  ```bash
+  git tag v1.0.1
+  git push origin v1.0.1
+  ```
+- **Manual desde GitHub**: en **Actions → Build & Release Koma APK → Run workflow**, puedes escribir un tag (ej. `v1.0.1`) para generar una nueva Release desde el navegador.
 
 ## Compilación y pruebas con Gradle
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
+./gradlew testDebugUnitTest assembleRelease assembleDebug --no-daemon --stacktrace
 ```
 
-- **APK de depuración**: `app/build/outputs/apk/debug/app-debug.apk`
+- **APK Release (R8 optimizado)**: `app/build/outputs/apk/release/app-release.apk`
+- **APK Debug**: `app/build/outputs/apk/debug/app-debug.apk`
 - **Reportes de pruebas unitarias**: `app/build/test-results/testDebugUnitTest/`
